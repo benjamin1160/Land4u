@@ -88,7 +88,7 @@ section.sand{background:var(--sand);border-top:1px solid var(--rule);border-bott
   .cards{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:4px 16px 6px;scrollbar-width:none;overscroll-behavior-x:contain}
   .cards::-webkit-scrollbar{display:none}
   .card{flex:0 0 86%;scroll-snap-align:center;cursor:pointer}
-  .card .map{height:130px}
+  .cards .card .map{height:130px}
   #properties{padding-bottom:96px}
 }
 @media(min-width:720px){#swipe-hint,.dots{display:none}.pick-head{justify-content:flex-end}.card .more summary{display:none}}
