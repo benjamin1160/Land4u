@@ -342,7 +342,7 @@ const rowsFor = (k) => PROPERTIES.map((p, i) => `<td data-i="${i}">${esc(Object.
 cmp.innerHTML = `<table>
   <thead><tr><th></th>${PROPERTIES.map((p, i) => `<th data-i="${i}" scope="col">${esc(p.short)}</th>`).join('')}</tr></thead>
   <tbody>
-    ${['Monthly payment', 'Purchase price', 'Down payment', 'Term', 'Interest', 'Acreage'].map((k) => `<tr><th scope="row">${esc(k.replace(' payment', '').replace('Purchase ', ''))}</th>${rowsFor(k)}</tr>`).join('')}
+    ${['Monthly payment', 'Purchase price', 'Down payment', 'Term', 'Interest', 'Acreage'].map((k) => `<tr><th scope="row">${esc(k === 'Purchase price' ? 'Price' : k.replace(' payment', ''))}</th>${rowsFor(k)}</tr>`).join('')}
     <tr><th></th>${PROPERTIES.map((p, i) => `<td data-i="${i}"><button type="button" class="btn sm" data-pick="${i}">Pick</button></td>`).join('')}</tr>
   </tbody></table>
   <p class="cmp-note">* Example terms, subject to confirmation.</p>`;
