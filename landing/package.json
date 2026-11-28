@@ -1,0 +1,11 @@
+{
+  "name": "land-costilla-blackfriday",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Black Friday landing page for a 5-acre parcel in Costilla County, Colorado (APN 71550070).",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "pdf-lib": "^1.17.1"
+  }
+}
