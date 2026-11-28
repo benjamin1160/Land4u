@@ -1,4 +1,4 @@
-import { PROPERTIES, getProperty, termRows } from './properties.js';
+import { PROPERTIES, getProperty, termRows, hasExamples } from './properties.js';
 import { buildAgreement } from './agreement.js';
 
 const $ = (s) => document.querySelector(s);
@@ -46,6 +46,7 @@ function renderSummary() {
   $('#summary').innerHTML = `<div class="head">${esc(p.title)}</div>` +
     rows.map(([k, v]) => `<div class="row${k === 'Reservation fee' ? ' tot' : ''}"><span class="k">${esc(k)}</span><span class="v">${esc(k === 'Reservation fee' ? '$250 non-refundable' : v)}</span></div>`).join('') +
     (p.listingUrl ? `<div class="row"><span class="k">Listing</span><span class="v"><a href="${esc(p.listingUrl)}" target="_blank" rel="noopener">Land.com</a></span></div>` : '');
+  $('#ex-note').hidden = !hasExamples(p);
 }
 
 // 1. parcel

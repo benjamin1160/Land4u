@@ -4,7 +4,7 @@
 
 import { SELLER, RESERVATION_FEE_CENTS, termRows, money } from './properties.js';
 
-export const AGREEMENT_VERSION = 'draft-2026-11-27';
+export const AGREEMENT_VERSION = 'draft-2026-11-28';
 export const DRAFT_LABEL = 'Draft template, pending legal review';
 
 export function buildAgreement(property, buyer) {
@@ -28,7 +28,7 @@ export function buildAgreement(property, buyer) {
       ['Reservation fee',
         `The reservation fee of ${fee} is non-refundable. It covers title transfer and administrative costs. It is not a down payment and is not applied to the purchase price unless Seller confirms otherwise in writing.`],
       ['Owner financing',
-        'Monthly payments begin after the reservation is complete, on the schedule and terms set out in the final land contract and promissory note. Any term shown above as "To be confirmed" will be stated in writing by Seller before the first monthly payment is due. Buyer is not bound to those terms until Buyer accepts them in writing.'],
+        'Monthly payments begin after the reservation is complete, on the schedule and terms set out in the final land contract and promissory note. Any term shown above as "To be confirmed" or marked "(example)" is not final; Seller will state the actual terms in writing before the first monthly payment is due. Buyer is not bound to those terms until Buyer accepts them in writing.'],
       ['Final documents',
         'This agreement reserves the Property. Title transfer and the financing are completed through a separate land contract, promissory note and deed or other conveyance documents, which Seller will send to Buyer for signature.'],
       ['Raw land',

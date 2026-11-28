@@ -19,9 +19,11 @@ export const PROPERTIES = [
     apn: '71550070',
     cashPrice: 7995,
     downPayment: 0,
-    monthly: null,
-    termMonths: null,
-    interest: null,
+    monthly: 199,
+    termMonths: 48,
+    interest: '9% APR',
+    fees: 'None beyond the $250 reservation fee',
+    examples: ['monthly', 'termMonths', 'interest', 'fees'],
     priceLine: '$7,995 · $0 down',
     source: 'Client offer',
     listingUrl: null,
@@ -42,10 +44,12 @@ export const PROPERTIES = [
     acres: 5.02,
     apn: '715-06-150',
     cashPrice: 6499,
-    downPayment: null,
+    downPayment: 0,
     monthly: 129,
     termMonths: 84,
-    interest: null,
+    interest: '16% APR',
+    fees: 'None beyond the $250 reservation fee',
+    examples: ['downPayment', 'interest', 'fees'],
     priceLine: '$6,499 cash or $129/mo for 84 months',
     source: 'Land.com listing 29338865',
     listingUrl: 'https://www.land.com/property/5.02-acres-in-costilla-county-colorado/29338865/',
@@ -65,12 +69,14 @@ export const PROPERTIES = [
     region: 'San Luis Valley',
     acres: 5.19,
     apn: null,
-    cashPrice: null,
-    downPayment: null,
+    cashPrice: 6499,
+    downPayment: 0,
     monthly: 129,
-    termMonths: null,
-    interest: null,
-    priceLine: '$129/mo · cash price on request',
+    termMonths: 84,
+    interest: '16% APR',
+    fees: 'None beyond the $250 reservation fee',
+    examples: ['cashPrice', 'downPayment', 'termMonths', 'interest', 'fees'],
+    priceLine: '$129/mo · $6,499 cash (example)',
     source: 'Land.com listing 29534839',
     listingUrl: 'https://www.land.com/property/russ-rd-san-acacio-colorado-81151/29534839/',
     mapQuery: 'San Acacio, CO 81151',
@@ -92,19 +98,26 @@ export function money(n) {
 }
 
 export const TBC = 'To be confirmed';
+export const EXAMPLE_NOTE = 'Example terms, subject to confirmation';
+
+const ex = (p, field, value) => (value === TBC || !(p.examples || []).includes(field) ? value : `${value} (example)`);
 
 // Rows shown in the property ledger, the checkout summary and the agreement.
+// Fields listed in p.examples are illustrative and marked "(example)".
 export function termRows(p) {
   return [
     ['Property', p.title],
     ['Location', p.place],
     ['APN', p.apn || 'Provided on request'],
     ['Acreage', `${p.acres} acres`],
-    ['Purchase price', p.cashPrice != null ? money(p.cashPrice) : TBC],
-    ['Down payment', p.downPayment != null ? money(p.downPayment) : TBC],
-    ['Monthly payment', p.monthly != null ? money(p.monthly) : TBC],
-    ['Term', p.termMonths != null ? `${p.termMonths} months` : TBC],
-    ['Interest', p.interest != null ? p.interest : TBC],
+    ['Purchase price', ex(p, 'cashPrice', p.cashPrice != null ? money(p.cashPrice) : TBC)],
+    ['Down payment', ex(p, 'downPayment', p.downPayment != null ? money(p.downPayment) : TBC)],
+    ['Monthly payment', ex(p, 'monthly', p.monthly != null ? money(p.monthly) : TBC)],
+    ['Term', ex(p, 'termMonths', p.termMonths != null ? `${p.termMonths} months` : TBC)],
+    ['Interest', ex(p, 'interest', p.interest != null ? p.interest : TBC)],
+    ['Other fees', ex(p, 'fees', p.fees || TBC)],
     ['Reservation fee', `${money(RESERVATION_FEE_CENTS / 100)}, non-refundable (title transfer and admin)`],
   ];
 }
+
+export const hasExamples = (p) => (p.examples || []).length > 0;

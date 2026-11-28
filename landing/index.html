@@ -123,8 +123,12 @@
 <section class="sand" aria-labelledby="see-h">
   <div class="wrap narrow">
     <h2 id="see-h">SEE THE EXACT PROPERTY BEFORE YOU BUY</h2>
-    <!-- PARCEL PHOTOS: replace with real photos labelled by APN when available. -->
-    <div class="photo-slot">Parcel photos are available on request for each APN.</div>
+    <!-- PARCEL PHOTOS: replace this example view with real photos labelled by APN when available. -->
+    <figure class="example-view">
+      <iframe title="Example view: satellite map of the San Luis Valley" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?q=San%20Luis%2C%20CO&amp;t=k&amp;z=10&amp;output=embed"></iframe>
+      <figcaption>Example view: satellite map of the San Luis Valley near San Luis, Colorado. Not a parcel photo. Parcel photos are available on request for each APN.</figcaption>
+    </figure>
     <p>Before moving forward, request:</p>
     <ul class="plain">
       <li>Parcel location and maps</li>
@@ -148,13 +152,14 @@
     <table class="facts">
       <tr><th scope="row">Purchase price</th><td>$7,995</td></tr>
       <tr><th scope="row">Down payment</th><td>$0</td></tr>
-      <!-- TERMS TO FILL IN for APN 71550070: monthly payment, term, interest, fees (also in assets/properties.js) -->
-      <tr><th scope="row">Monthly payment</th><td class="tbc">Ask us for current terms</td></tr>
-      <tr><th scope="row">Term</th><td class="tbc">Ask us for current terms</td></tr>
-      <tr><th scope="row">Interest</th><td class="tbc">Ask us for current terms</td></tr>
-      <tr><th scope="row">Fees</th><td class="tbc">Ask us for current terms</td></tr>
+      <!-- EXAMPLE TERMS for APN 71550070: replace with real terms here and in assets/properties.js -->
+      <tr><th scope="row">Monthly payment</th><td>$199 (example)</td></tr>
+      <tr><th scope="row">Term</th><td>48 months (example)</td></tr>
+      <tr><th scope="row">Interest</th><td>9% APR (example)</td></tr>
+      <tr><th scope="row">Fees</th><td>None beyond the $250 reservation fee (example)</td></tr>
     </table>
-    <p class="muted" style="margin-top:14px;font-size:.9rem">Terms and availability are subject to confirmation.</p>
+    <p class="ex-note" style="margin-top:12px">Example terms, subject to confirmation. Ask us for the current terms.</p>
+    <p class="muted" style="margin-top:8px;font-size:.9rem">Terms and availability are subject to confirmation.</p>
   </div>
 </section>
 
@@ -247,7 +252,7 @@
 <div class="sticky" id="sticky"><a class="btn primary block" href="#properties" data-cta="sticky">CHECK AVAILABILITY</a></div>
 
 <script type="module">
-import { PROPERTIES, money, TBC } from '/assets/properties.js';
+import { PROPERTIES, termRows, hasExamples, EXAMPLE_NOTE } from '/assets/properties.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const params = new URLSearchParams(location.search);
@@ -270,9 +275,10 @@ document.getElementById('cards').innerHTML = PROPERTIES.map((p) => `
       <dl>
         <dt>APN</dt><dd>${esc(p.apn || 'On request')}</dd>
         <dt>Acreage</dt><dd>${p.acres}</dd>
-        <dt>Monthly</dt><dd>${p.monthly != null ? money(p.monthly) : TBC}</dd>
+        ${termRows(p).filter(([k]) => ['Monthly payment', 'Term', 'Interest'].includes(k)).map(([k, v]) => `<dt>${esc(k.replace(' payment', ''))}</dt><dd>${esc(v)}</dd>`).join('')}
         <dt>Reserve</dt><dd>$250</dd>
       </dl>
+      ${hasExamples(p) ? `<div class="ex-note">${esc(EXAMPLE_NOTE)}</div>` : ''}
       <ul>${p.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
       <div class="src">Source: ${esc(p.source)}</div>
       <div class="actions">
