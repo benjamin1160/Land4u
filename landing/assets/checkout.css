@@ -28,7 +28,11 @@ body.co{background:var(--paper);padding-bottom:calc(84px + env(safe-area-inset-b
 .sum-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 16px;border-bottom:1px solid var(--rule)}
 .sum-head h2{font-size:1.05rem;margin:0}
 .sum-head select{font:500 .8rem var(--sans);border:1px solid var(--rule);background:var(--paper);padding:6px 8px;border-radius:2px;max-width:150px}
-.sum-place{padding:0 16px 12px;color:var(--ink-2);font-size:.85rem;border-bottom:1px solid var(--rule)}
+.sum-det summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-size:.85rem;color:var(--ink-2);cursor:pointer}
+.sum-det summary::-webkit-details-marker{display:none}
+.sum-tog{font-weight:600;color:var(--slate);text-decoration:underline;text-underline-offset:3px}
+.sum-det[open] summary{border-bottom:1px solid var(--rule)}
+.sum-place{padding:10px 16px 12px;color:var(--ink-2);font-size:.85rem;border-bottom:1px solid var(--rule)}
 .sum-rows{padding:6px 16px}
 .sum-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:.88rem}
 .sum-row .v{font-family:var(--mono);text-align:right}
@@ -86,12 +90,13 @@ ol.next li{margin-bottom:6px}
 .co-bar-total b{font-size:1.05rem}
 .co-bar .btn{flex:1;min-height:52px}
 .co-bar[hidden]{display:none}
-.co-desk{display:none}
+.btn.co-desk{display:none}
 
 @media(min-width:860px){
   body.co{padding-bottom:0}
   .co-bar{display:none}
-  .co-desk{display:flex;margin-top:8px}
+  .btn.co-desk{display:flex;margin-top:8px}
+  .sum-det summary{display:none}
   .co-grid{grid-template-columns:1fr 340px;align-items:start}
   .co-summary{order:2;position:sticky;top:80px}
   .co-panel{order:1;padding:32px}

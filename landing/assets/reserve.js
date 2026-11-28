@@ -1,4 +1,4 @@
-import { PROPERTIES, getProperty, termRows, hasExamples, EXAMPLE_NOTE } from './properties.js';
+import { PROPERTIES, getProperty, termRows, hasExamples, EXAMPLE_NOTE, money } from './properties.js';
 import { buildAgreement } from './agreement.js';
 
 const $ = (s) => document.querySelector(s);
@@ -50,6 +50,7 @@ $('#cobar-btn').addEventListener('click', () => {
   else if (st.step === 3) $('#f3').requestSubmit();
 });
 
+const wide = window.matchMedia('(min-width: 860px)');
 function renderSummary() {
   const p = getProperty(st.propertyId);
   const rows = Object.fromEntries(termRows(p));
@@ -58,8 +59,11 @@ function renderSummary() {
   const show = ['APN', 'Acreage', 'Purchase price', 'Down payment', 'Monthly payment', 'Term'];
   $('#summary').innerHTML = `
     <div class="sum-head"><h2>${esc(p.title)}</h2>${picker}</div>
-    <div class="sum-place">${esc(p.place)}${p.listingUrl ? ` · <a href="${esc(p.listingUrl)}" target="_blank" rel="noopener">Land.com listing</a>` : ''}</div>
-    <div class="sum-rows">${show.map((k) => `<div class="sum-row"><span>${esc(k)}</span><span class="v">${esc(rows[k])}</span></div>`).join('')}</div>
+    <details class="sum-det" ${wide.matches ? 'open' : ''}>
+      <summary><span>${esc(money(p.monthly))}/mo · ${esc(p.acres)} acres</span><span class="sum-tog">Details</span></summary>
+      <div class="sum-place">${esc(p.place)}${p.listingUrl ? ` · <a href="${esc(p.listingUrl)}" target="_blank" rel="noopener">Land.com listing</a>` : ''}</div>
+      <div class="sum-rows">${show.map((k) => `<div class="sum-row"><span>${esc(k)}</span><span class="v">${esc(rows[k])}</span></div>`).join('')}</div>
+    </details>
     <div class="sum-total"><span>Reservation fee due today</span><span class="v">$250.00</span></div>
     ${hasExamples(p) ? `<div class="sum-ex">${esc(EXAMPLE_NOTE)}</div>` : ''}`;
   const pick = $('#pick');
