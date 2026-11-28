@@ -53,7 +53,13 @@
     <p class="label">Available now</p>
     <h2 id="props-h">Three parcels in the San Luis Valley</h2>
     <p class="muted" style="max-width:640px">Each parcel is raw, undeveloped land. Area maps show the general location, not the parcel boundary. Where a parcel is listed on Land.com, the link goes to that listing.</p>
-    <div class="cards" id="cards" style="margin-top:28px"></div>
+    <div class="pick-head">
+      <span class="muted" id="swipe-hint">Swipe to see all 3</span>
+      <button type="button" class="btn sm" id="cmp-btn" aria-expanded="false" aria-controls="cmp">Compare all 3</button>
+    </div>
+    <div class="cmp" id="cmp" hidden></div>
+    <div class="cards" id="cards"></div>
+    <div class="dots" id="dots" role="tablist" aria-label="Parcels"></div>
   </div>
 </section>
 
@@ -250,9 +256,13 @@
 </footer>
 
 <div class="sticky" id="sticky"><a class="btn primary block" href="#properties" data-cta="sticky">CHECK AVAILABILITY</a></div>
+<div class="sticky pickbar" id="pickbar" aria-live="polite">
+  <div class="pb-sel"><span>Selected</span><b id="pb-name"></b><i id="pb-terms" class="mono"></i></div>
+  <a class="btn primary" id="pb-go" href="/reserve.html" data-cta="pickbar">Reserve · $250</a>
+</div>
 
 <script type="module">
-import { PROPERTIES, termRows, hasExamples, EXAMPLE_NOTE } from '/assets/properties.js';
+import { PROPERTIES, termRows, hasExamples, EXAMPLE_NOTE, money } from '/assets/properties.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const params = new URLSearchParams(location.search);
@@ -260,34 +270,93 @@ const qs = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','f
   .filter((k) => params.get(k)).map((k) => `${k}=${encodeURIComponent(params.get(k))}`).join('&');
 
 // Property cards
-document.getElementById('cards').innerHTML = PROPERTIES.map((p) => `
-  <article class="card" aria-labelledby="t-${p.id}">
+const ex = (p, f) => (p.examples || []).includes(f) ? '<i>example</i>' : '';
+const reserveUrl = (p) => `/reserve.html?p=${encodeURIComponent(p.id)}${qs ? '&' + qs : ''}`;
+const wide = window.matchMedia('(min-width: 720px)');
+const cardsEl = document.getElementById('cards');
+cardsEl.innerHTML = PROPERTIES.map((p, i) => `
+  <article class="card" id="card-${p.id}" data-i="${i}" aria-labelledby="t-${p.id}">
     <div class="map">
       <iframe title="Area map: ${esc(p.place)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
         src="https://maps.google.com/maps?q=${encodeURIComponent(p.mapQuery)}&t=k&z=${p.mapZoom}&output=embed"></iframe>
       <span>Area map, not the parcel boundary</span>
     </div>
     <div class="body">
-      ${p.badge ? `<span class="flag">${esc(p.badge)}</span>` : ''}
+      <div class="c-top">${p.badge ? `<span class="flag">${esc(p.badge)}</span>` : ''}<span class="c-num mono">${i + 1} of ${PROPERTIES.length}</span></div>
       <h3 id="t-${p.id}">${esc(p.title)}</h3>
       <div class="place">${esc(p.place)}</div>
-      <div class="price">${esc(p.priceLine)}</div>
-      <dl>
-        <dt>APN</dt><dd>${esc(p.apn || 'On request')}</dd>
-        <dt>Acreage</dt><dd>${p.acres}</dd>
-        ${termRows(p).filter(([k]) => ['Monthly payment', 'Term', 'Interest'].includes(k)).map(([k, v]) => `<dt>${esc(k.replace(' payment', ''))}</dt><dd>${esc(v)}</dd>`).join('')}
-        <dt>Reserve</dt><dd>$250</dd>
-      </dl>
+      <div class="stats">
+        <div><span>Monthly</span><b class="mono">${esc(money(p.monthly))}</b>${ex(p, 'monthly')}</div>
+        <div><span>Price</span><b class="mono">${esc(money(p.cashPrice))}</b>${ex(p, 'cashPrice')}</div>
+        <div><span>Acres</span><b class="mono">${p.acres}</b></div>
+      </div>
       ${hasExamples(p) ? `<div class="ex-note">${esc(EXAMPLE_NOTE)}</div>` : ''}
-      <ul>${p.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
-      <div class="src">Source: ${esc(p.source)}</div>
+      <details class="more" ${wide.matches ? 'open' : ''}>
+        <summary>Parcel details</summary>
+        <dl>
+          <dt>APN</dt><dd>${esc(p.apn || 'On request')}</dd>
+          ${termRows(p).filter(([k]) => ['Down payment', 'Term', 'Interest'].includes(k)).map(([k, v]) => `<dt>${esc(k.replace(' payment', ''))}</dt><dd>${esc(v)}</dd>`).join('')}
+          <dt>Reserve</dt><dd>$250</dd>
+        </dl>
+        <ul>${p.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+        <div class="src">Source: ${esc(p.source)}</div>
+      </details>
       <div class="actions">
-        <a class="btn primary block" href="/reserve.html?p=${encodeURIComponent(p.id)}${qs ? '&' + qs : ''}">Reserve now · $250</a>
+        <a class="btn primary block" href="${reserveUrl(p)}">Reserve this one · $250</a>
         ${p.listingUrl ? `<a class="btn block" href="${esc(p.listingUrl)}" target="_blank" rel="noopener">View on Land.com</a>` : ''}
         <a class="link" href="#request" data-prop="${p.id}" style="text-align:center;font-size:.9rem;padding:6px 0">Ask a question</a>
       </div>
     </div>
   </article>`).join('');
+
+// Dots, selection and the pinned "selected parcel" bar
+const dots = document.getElementById('dots');
+dots.innerHTML = PROPERTIES.map((p, i) => `<button type="button" role="tab" aria-label="Show ${esc(p.short)} parcel" data-i="${i}"></button>`).join('');
+let cur = Math.max(0, PROPERTIES.findIndex((p) => p.id === params.get('p')));
+function select(i) {
+  cur = i; const p = PROPERTIES[i];
+  cardsEl.querySelectorAll('.card').forEach((c, j) => c.classList.toggle('sel', j === i));
+  dots.querySelectorAll('button').forEach((d, j) => d.setAttribute('aria-selected', j === i));
+  document.getElementById('pb-name').textContent = `${p.short} · ${p.acres} ac`;
+  document.getElementById('pb-terms').textContent = `${money(p.monthly)}/mo${(p.examples || []).includes('monthly') ? ' (ex.)' : ''}`;
+  document.getElementById('pb-go').href = reserveUrl(p);
+  document.querySelectorAll('.cmp td[data-i], .cmp th[data-i]').forEach((c) => c.classList.toggle('on', Number(c.dataset.i) === i));
+}
+function show(i) {
+  select(i);
+  const c = cardsEl.children[i];
+  if (wide.matches) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  else cardsEl.scrollTo({ left: c.offsetLeft - cardsEl.offsetLeft - 16, behavior: 'smooth' });
+}
+dots.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(Number(b.dataset.i)); });
+cardsEl.addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) select(Number(c.dataset.i)); });
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !wide.matches) select(Number(e.target.dataset.i)); }), { root: cardsEl, threshold: 0.6 });
+  cardsEl.querySelectorAll('.card').forEach((c) => io.observe(c));
+}
+
+// Compare all 3
+const cmp = document.getElementById('cmp');
+const cmpBtn = document.getElementById('cmp-btn');
+const rowsFor = (k) => PROPERTIES.map((p, i) => `<td data-i="${i}">${esc(Object.fromEntries(termRows(p))[k].replace(' (example)', '*'))}</td>`).join('');
+cmp.innerHTML = `<table>
+  <thead><tr><th></th>${PROPERTIES.map((p, i) => `<th data-i="${i}" scope="col">${esc(p.short)}</th>`).join('')}</tr></thead>
+  <tbody>
+    ${['Monthly payment', 'Purchase price', 'Down payment', 'Term', 'Interest', 'Acreage'].map((k) => `<tr><th scope="row">${esc(k.replace(' payment', '').replace('Purchase ', ''))}</th>${rowsFor(k)}</tr>`).join('')}
+    <tr><th></th>${PROPERTIES.map((p, i) => `<td data-i="${i}"><button type="button" class="btn sm" data-pick="${i}">Pick</button></td>`).join('')}</tr>
+  </tbody></table>
+  <p class="cmp-note">* Example terms, subject to confirmation.</p>`;
+cmpBtn.addEventListener('click', () => {
+  const open = cmp.hidden; cmp.hidden = !open;
+  cmpBtn.setAttribute('aria-expanded', open); cmpBtn.textContent = open ? 'Hide comparison' : 'Compare all 3';
+});
+cmp.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pick]'); if (!b) return;
+  cmp.hidden = true; cmpBtn.setAttribute('aria-expanded', 'false'); cmpBtn.textContent = 'Compare all 3';
+  show(Number(b.dataset.pick));
+});
+select(cur);
+if (cur && !wide.matches) requestAnimationFrame(() => show(cur));
 
 // Lead form
 const sel = document.getElementById('l-prop');
@@ -304,13 +373,13 @@ document.addEventListener('click', (e) => {
 const f = document.getElementById('lead-form');
 const out = document.getElementById('l-msg-out');
 const btn = document.getElementById('l-submit');
-const show = (t) => { out.textContent = t; out.className = 'msg show err'; };
+const showErr = (t) => { out.textContent = t; out.className = 'msg show err'; };
 f.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const v = (n) => f.elements[n].value.trim();
-  if (!v('name')) return show('Please enter your name.');
-  if (v('phone').replace(/\D/g, '').length < 10) return show('Please enter a valid phone number.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) return show('Please enter a valid email address.');
+  if (!v('name')) return showErr('Please enter your name.');
+  if (v('phone').replace(/\D/g, '').length < 10) return showErr('Please enter a valid phone number.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) return showErr('Please enter a valid email address.');
   btn.disabled = true; btn.textContent = 'SENDING…';
   const consent = f.elements.consent.checked;
   try {
@@ -321,15 +390,19 @@ f.addEventListener('submit', async (ev) => {
     }) });
     const d = await r.json().catch(() => ({}));
     if (r.ok && d.ok) { document.getElementById('form-wrap').hidden = true; document.getElementById('lead-thanks').hidden = false; return; }
-    show(d.error || 'Something went wrong. Please try again.');
-  } catch { show('Something went wrong. Please check your connection and try again.'); }
+    showErr(d.error || 'Something went wrong. Please try again.');
+  } catch { showErr('Something went wrong. Please check your connection and try again.'); }
   btn.disabled = false; btn.textContent = 'REQUEST PROPERTY INFORMATION';
 });
 
 // Sticky CTA on phones: after the hero, hidden near the parcels and the form
 const sticky = document.getElementById('sticky');
 const state = { hero: true, props: false, req: false };
-const upd = () => sticky.classList.toggle('show', !state.hero && !state.props && !state.req);
+const pickbar = document.getElementById('pickbar');
+const upd = () => {
+  sticky.classList.toggle('show', !state.hero && !state.props && !state.req);
+  pickbar.classList.toggle('show', state.props && !state.req);
+};
 const watch = (el, key) => new IntersectionObserver(([e]) => { state[key] = e.isIntersecting; upd(); }, { threshold: 0.05 }).observe(el);
 if ('IntersectionObserver' in window) {
   watch(document.querySelector('.hero'), 'hero');
