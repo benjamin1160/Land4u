@@ -84,6 +84,10 @@ table.facts th,table.facts td{padding:11px 14px;border-bottom:1px solid var(--ru
 table.facts th{width:42%;font-weight:500;color:var(--ink-2);background:var(--paper)}
 table.facts td{font-family:var(--mono);font-size:.9rem}
 table.facts td.tbc{color:var(--muted);font-family:var(--sans);font-style:italic}
+.ex-note{font-size:.8rem;font-weight:600;color:var(--clay);letter-spacing:.02em}
+.example-view{margin:0 0 18px;border:1px solid var(--rule);background:var(--white)}
+.example-view iframe{display:block;width:100%;height:320px;border:0}
+.example-view figcaption{font-size:.82rem;color:var(--ink-2);padding:10px 12px;border-top:1px solid var(--rule)}
 .photo-slot{border:1px dashed var(--rule);background:var(--white);padding:22px;text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:18px}
 .fit{display:grid;gap:18px}
 .fit .col{background:var(--white);border:1px solid var(--rule);padding:18px}
