@@ -85,7 +85,7 @@ section.sand{background:var(--sand);border-top:1px solid var(--rule);border-bott
 .pb-sel i{font-style:normal;font-size:.82rem;color:var(--ink-2)}
 .pickbar .btn{flex:0 0 auto;min-height:50px}
 @media(max-width:719px){
-  .cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:4px 16px 6px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .cards{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:4px 16px 6px;scrollbar-width:none;overscroll-behavior-x:contain}
   .cards::-webkit-scrollbar{display:none}
   .card{flex:0 0 86%;scroll-snap-align:center;cursor:pointer}
   .card .map{height:130px}
