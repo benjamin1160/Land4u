@@ -159,6 +159,11 @@ export async function buildPdf(rec, agreement, sigPngBytes) {
     const scale = Math.min(220 / img.width, 70 / img.height, 1);
     page.drawImage(img, { x: M, y: y - img.height * scale, width: img.width * scale, height: img.height * scale });
     y -= 74;
+  } else {
+    const ital = await doc.embedFont(StandardFonts.TimesRomanItalic);
+    y -= 30;
+    page.drawText(pdfSafe(`/s/ ${rec.signature.typedName}`), { x: M + 4, y: y + 6, size: 20, font: ital, color: ink });
+    y -= 6;
   }
   page.drawLine({ start: { x: M, y }, end: { x: M + 260, y }, thickness: 0.6, color: ink });
   y -= 13;
@@ -177,6 +182,7 @@ export async function buildPdf(rec, agreement, sigPngBytes) {
     ['Agreement signed', rec.signedAt],
     ['Signer email', rec.buyer.email],
     ['Signer IP', rec.signature.ip || 'n/a'],
+    ['Signature method', rec.signature.method || 'drawn signature'],
     ['Acknowledgements', rec.signature.acknowledgements.join('; ')],
     ['Document hash (SHA-256)', `${rec.agreementHash.slice(0, 32)} ${rec.agreementHash.slice(32)}`],
   ]);
@@ -207,8 +213,9 @@ export default async function handler(req, res) {
       if (!buyer.name) return res.status(400).json({ ok: false, error: 'Please enter your full legal name.' });
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyer.email)) return res.status(400).json({ ok: false, error: 'Please enter a valid email address.' });
       if (buyer.phone.replace(/\D/g, '').length < 10) return res.status(400).json({ ok: false, error: 'Please enter a valid phone number.' });
-      if (!buyer.street || !buyer.city || !buyer.state || !buyer.zip) return res.status(400).json({ ok: false, error: 'Please enter your full mailing address.' });
-      buyer.address = `${buyer.street}, ${buyer.city}, ${buyer.state} ${buyer.zip}`;
+      buyer.address = buyer.street && buyer.city && buyer.state && buyer.zip
+        ? `${buyer.street}, ${buyer.city}, ${buyer.state} ${buyer.zip}`
+        : 'Provided with final documents';
       const token = randomBytes(24).toString('base64url');
       const rec = {
         id: newId(), status: 'started', createdAt: new Date().toISOString(),
@@ -277,11 +284,15 @@ export default async function handler(req, res) {
       if (rec.signedAt) return res.status(409).json({ ok: false, error: 'This agreement is already signed.' });
       const typedName = clip(body.typedName, 120);
       if (!typedName) return res.status(400).json({ ok: false, error: 'Please type your full legal name.' });
-      const acks = Array.isArray(body.acknowledgements) ? body.acknowledgements.slice(0, 6).map((a) => clip(a, 200)).filter(Boolean) : [];
-      if (acks.length < 4) return res.status(400).json({ ok: false, error: 'Please tick each box to confirm.' });
-      const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String(body.signaturePng || ''));
-      if (!m || m[1].length > 400000) return res.status(400).json({ ok: false, error: 'Please draw your signature.' });
-      const sigBytes = Buffer.from(m[1], 'base64');
+      const acks = Array.isArray(body.acknowledgements) ? body.acknowledgements.slice(0, 6).map((a) => clip(a, 400)).filter(Boolean) : [];
+      if (acks.length < 1) return res.status(400).json({ ok: false, error: 'Please tick the box to confirm.' });
+      const typedOnly = body.typedOnly === true;
+      let sigBytes = null;
+      if (!typedOnly) {
+        const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String(body.signaturePng || ''));
+        if (!m || m[1].length > 400000) return res.status(400).json({ ok: false, error: 'Please sign in the box, or use your typed name.' });
+        sigBytes = Buffer.from(m[1], 'base64');
+      }
 
       const property = getProperty(rec.propertyId);
       const agreement = buildAgreement(property, rec.buyer);
@@ -292,16 +303,16 @@ export default async function handler(req, res) {
       rec.signedAt = now.toISOString();
       rec.signedAtDisplay = now.toLocaleString('en-US', { timeZone: 'America/Denver', dateStyle: 'long', timeStyle: 'short' }) + ' MT';
       rec.signature = {
-        typedName, acknowledgements: acks,
+        typedName, acknowledgements: acks, method: typedOnly ? 'typed name' : 'drawn signature',
         ip: clip(String(req.headers['x-forwarded-for'] || '').split(',')[0], 60),
         userAgent: clip(req.headers['user-agent'], 300),
       };
       const pdf = await buildPdf(rec, agreement, sigBytes);
-      await put(`reservations/${rec.id}/signature.png`, sigBytes, { access: 'private', contentType: 'image/png', addRandomSuffix: false, allowOverwrite: true });
+      if (sigBytes) await put(`reservations/${rec.id}/signature.png`, sigBytes, { access: 'private', contentType: 'image/png', addRandomSuffix: false, allowOverwrite: true });
       await put(`reservations/${rec.id}/agreement.pdf`, Buffer.from(pdf), { access: 'private', contentType: 'application/pdf', addRandomSuffix: false, allowOverwrite: true });
       await put(`reservations/${rec.id}/agreement.txt`, text, { access: 'private', contentType: 'text/plain', addRandomSuffix: false, allowOverwrite: true });
       rec.status = 'signed';
-      rec.files = ['agreement.pdf', 'agreement.txt', 'signature.png'];
+      rec.files = sigBytes ? ['agreement.pdf', 'agreement.txt', 'signature.png'] : ['agreement.pdf', 'agreement.txt'];
       await saveRecord(rec);
       console.log(`reservation signed ${rec.id}`);
       return res.status(200).json({ ok: true, id: rec.id, signedAt: rec.signedAtDisplay, demo: rec.payment.mode === 'demo', pdfBase64: Buffer.from(pdf).toString('base64') });

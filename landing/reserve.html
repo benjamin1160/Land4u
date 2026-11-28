@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reserve a Parcel | American Prosperity Properties</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FAF8F3">
@@ -10,183 +10,103 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
-<style>
-  .portal{padding:32px 0 80px}
-  .stepper{display:flex;gap:0;border:1px solid var(--rule);background:var(--white);margin-bottom:24px;overflow-x:auto}
-  .stepper li{list-style:none;flex:1;min-width:110px;padding:12px 12px;font-size:.8rem;color:var(--muted);border-right:1px solid var(--rule);white-space:nowrap}
-  .stepper li:last-child{border-right:0}
-  .stepper li b{display:block;font:500 .75rem/1 var(--mono);margin-bottom:4px}
-  .stepper li.on{color:var(--ink);background:var(--sand);box-shadow:inset 0 -2px 0 var(--clay)}
-  .stepper li.done{color:var(--sage)}
-  .layout{display:grid;gap:24px}
-  @media(min-width:900px){.layout{grid-template-columns:1fr 340px;align-items:start}.side{position:sticky;top:84px}}
-  .step[hidden]{display:none}
-  .step h1{font-size:1.8rem;margin-bottom:6px}
-  .step .intro{color:var(--ink-2);margin-bottom:20px}
-  .choice{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--rule);background:var(--white);padding:14px;margin-bottom:10px;cursor:pointer}
-  .choice input{margin-top:5px;accent-color:var(--clay);width:18px;height:18px;flex:0 0 auto}
-  .choice.sel{border-color:var(--clay);box-shadow:inset 3px 0 0 var(--clay)}
-  .choice .t{font-family:var(--serif);font-weight:600;font-size:1.05rem}
-  .choice .s{font-size:.88rem;color:var(--ink-2)}
-  .choice .p{font-family:var(--mono);font-size:.88rem;margin-top:4px}
-  .banner{border:1px solid var(--slate);border-left:4px solid var(--slate);background:#EEF2F5;padding:14px 16px;margin-bottom:18px;font-size:.93rem}
-  .banner b{display:block;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;color:var(--slate)}
-  .cardbox{border:1px solid var(--rule);background:var(--paper);padding:16px;margin-bottom:16px}
-  .cardbox input[readonly]{background:#F3F1EC;color:var(--ink-2);font-family:var(--mono)}
-  .row3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .doc{background:var(--white);border:1px solid var(--rule);font-family:var(--serif);font-size:1rem;line-height:1.55;max-height:520px;overflow:auto;padding:28px 24px}
-  .doc .draft{font:600 .72rem/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--clay);border:1px solid var(--clay);display:inline-block;padding:5px 8px;margin-bottom:14px}
-  .doc h2{font-size:1.4rem;margin-bottom:4px}
-  .doc .meta{font:.8rem var(--mono);color:var(--muted);margin-bottom:18px}
-  .doc table{width:100%;border-collapse:collapse;margin:6px 0 18px;font-size:.92rem}
-  .doc th,.doc td{text-align:left;padding:7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
-  .doc th{width:38%;font:500 .8rem var(--sans);color:var(--muted)}
-  .doc h3{font:600 .75rem var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--sage);margin:18px 0 6px}
-  .doc ol{padding-left:1.3rem}.doc ol li{margin-bottom:10px}.doc ol li b{font-weight:600}
-  .sig-wrap{border:1px solid #BFB7A6;background:#fff;position:relative;height:160px;touch-action:none}
-  .sig-wrap canvas{width:100%;height:100%;display:block;cursor:crosshair}
-  .sig-wrap .line{position:absolute;left:16px;right:16px;bottom:36px;border-top:1px solid var(--rule);pointer-events:none}
-  .sig-wrap .x{position:absolute;left:16px;bottom:40px;font:1.1rem var(--serif);color:var(--muted);pointer-events:none}
-  .sig-tools{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);margin-top:6px}
-  .ref{font:500 1.6rem/1.2 var(--mono);letter-spacing:.04em;margin:10px 0 18px}
-  .side .ledger .v{max-width:60%;font-size:.85rem}
-  .side .tot{font-weight:600}
-</style>
+<link rel="stylesheet" href="/assets/checkout.css">
 </head>
-<body>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="/">American Prosperity Properties<small>Parcel reservation</small></a>
-    <span class="mono muted" id="ref-top" style="font-size:.8rem"></span>
+<body class="co">
+<header class="co-top">
+  <div class="co-wrap">
+    <a class="brand" href="/">American Prosperity Properties</a>
+    <span class="co-ref mono" id="ref-top"></span>
   </div>
+  <div class="co-progress" aria-hidden="true"><span id="bar"></span></div>
 </header>
 
-<main class="portal">
-  <div class="wrap">
-    <ol class="stepper" id="stepper">
-      <li data-s="1"><b>01</b>Parcel</li>
-      <li data-s="2"><b>02</b>Buyer</li>
-      <li data-s="3"><b>03</b>Reservation fee</li>
-      <li data-s="4"><b>04</b>Agreement</li>
-      <li data-s="5"><b>05</b>Confirmation</li>
-    </ol>
+<main class="co-wrap co-main">
+  <ol class="co-steps" id="steps" aria-label="Checkout steps">
+    <li data-s="1"><b>1</b>Details</li><li data-s="2"><b>2</b>Payment</li><li data-s="3"><b>3</b>Sign</li>
+  </ol>
 
-    <div class="layout">
-      <div>
-        <!-- 1 parcel -->
-        <section class="step" data-step="1" style="padding:0">
-          <h1>Choose your parcel</h1>
-          <p class="intro">Reserving holds one parcel for you. The $250 reservation fee is non-refundable and covers title transfer and admin. Monthly payments begin after.</p>
-          <div id="choices"></div>
-          <button class="btn primary" id="to2" style="margin-top:10px">Continue</button>
-        </section>
+  <div class="co-grid">
+    <aside class="co-summary" id="summary" aria-label="Order summary"></aside>
 
-        <!-- 2 buyer -->
-        <section class="step" data-step="2" hidden style="padding:0">
-          <h1>Buyer details</h1>
-          <p class="intro">Enter the name you want on the title and the address where we should send documents.</p>
-          <form id="buyer" class="panel" novalidate>
-            <div class="field"><label class="f" for="b-name">Full legal name</label><input id="b-name" name="name" type="text" autocomplete="name" maxlength="120"></div>
-            <div class="row2">
-              <div class="field"><label class="f" for="b-email">Email</label><input id="b-email" name="email" type="email" autocomplete="email" maxlength="160"></div>
-              <div class="field"><label class="f" for="b-phone">Phone</label><input id="b-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
-            </div>
-            <div class="field"><label class="f" for="b-street">Mailing address</label><input id="b-street" name="street" type="text" autocomplete="street-address" maxlength="160"></div>
-            <div class="row2">
-              <div class="field"><label class="f" for="b-city">City</label><input id="b-city" name="city" type="text" autocomplete="address-level2" maxlength="80"></div>
-              <div class="row3">
-                <div class="field"><label class="f" for="b-state">State</label><input id="b-state" name="state" type="text" autocomplete="address-level1" maxlength="40"></div>
-                <div class="field"><label class="f" for="b-zip">ZIP</label><input id="b-zip" name="zip" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="12"></div>
-              </div>
-            </div>
-            <div class="field"><label class="f" for="b-vest">How title will be held <span class="opt">(optional, e.g. "Jane Doe and John Doe, joint tenants")</span></label><input id="b-vest" name="vesting" type="text" maxlength="160"></div>
-            <label class="check" for="b-consent"><input id="b-consent" name="consent" type="checkbox"><span>I agree that American Prosperity Properties may contact me about this reservation by phone call or text message, including by automated means, at the number I provided. Consent is not a condition of purchase. Message and data rates may apply. Reply STOP to opt out.</span></label>
-            <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
-              <button type="button" class="btn" data-back="1">Back</button>
-              <button type="submit" class="btn primary" id="to3">Continue to reservation fee</button>
-            </div>
-            <p class="msg err" id="m2" role="status" aria-live="polite"></p>
-          </form>
-        </section>
+    <div class="co-panel">
+      <div class="banner" id="preview-banner" hidden><b>Preview</b>Nothing entered here is saved or sent.</div>
 
-        <!-- 3 fee -->
-        <section class="step" data-step="3" hidden style="padding:0">
-          <h1>Reservation fee</h1>
-          <p class="intro">$250, non-refundable. Covers title transfer and admin. It holds the parcel while we prepare your agreement.</p>
-          <div id="pay-demo" hidden>
-            <div class="banner"><b>Demo checkout, no charge</b>Online payments are not live yet. No card is charged and no money moves. Your reservation is recorded and we will contact you to collect the fee before the parcel is held.</div>
-            <div class="cardbox">
-              <p class="label" style="margin-bottom:10px">Card (test details filled in)</p>
-              <div class="field"><label class="f" for="c-num">Card number</label><input id="c-num" type="text" value="4242 4242 4242 4242" readonly></div>
-              <div class="row3">
-                <div class="field"><label class="f" for="c-exp">Expiry</label><input id="c-exp" type="text" value="12 / 34" readonly></div>
-                <div class="field"><label class="f" for="c-cvc">CVC</label><input id="c-cvc" type="text" value="123" readonly></div>
-              </div>
-            </div>
+      <section class="step" data-step="1">
+        <h1>Reserve this parcel</h1>
+        <p class="lead">Three quick steps. $250 today, monthly payments begin later.</p>
+        <form id="f1" novalidate>
+          <div class="field"><label class="f" for="name">Full legal name</label>
+            <input id="name" name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="120"></div>
+          <div class="field"><label class="f" for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="next" maxlength="160"></div>
+          <div class="field"><label class="f" for="phone">Mobile phone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="done" maxlength="40"></div>
+          <label class="check"><input id="consent" name="consent" type="checkbox"><span>Text or call me about this reservation, including by automated means. Not a condition of purchase. Msg and data rates may apply. Reply STOP to opt out.</span></label>
+          <p class="msg err" id="m1" role="status" aria-live="polite"></p>
+          <button class="btn primary block co-desk" type="submit">Continue to payment</button>
+        </form>
+      </section>
+
+      <section class="step" data-step="2" hidden>
+        <h1>Reservation fee</h1>
+        <p class="lead">$250, non-refundable. Covers title transfer and admin.</p>
+        <div id="pay-demo">
+          <div class="banner"><b>Demo checkout, no charge</b>Online payments are not live yet. No card is charged. We will contact you to collect the fee before the parcel is held.</div>
+          <div class="paycard">
+            <div class="pc-top"><span>Card</span><span class="pc-brands">Visa · Mastercard · Amex</span></div>
+            <input class="pc-in" aria-label="Card number" value="4242 4242 4242 4242" readonly>
+            <div class="pc-split"><input class="pc-in" aria-label="Expiry" value="12 / 34" readonly><input class="pc-in" aria-label="CVC" value="123" readonly></div>
+            <p class="pc-note">Test card filled in. Nothing is charged.</p>
           </div>
-          <div id="pay-stripe" hidden>
-            <p class="panel" style="padding:16px">You will go to Stripe's checkout page to pay $250, then come back here to sign.</p>
+        </div>
+        <p class="lead" id="pay-stripe" hidden>You'll pay on Stripe's checkout page, then come back here to sign.</p>
+        <p class="msg err" id="m2" role="status" aria-live="polite"></p>
+        <button class="btn primary block co-desk" id="pay">Pay $250</button>
+        <button type="button" class="linkbtn" data-back="1">Back</button>
+      </section>
+
+      <section class="step" data-step="3" hidden>
+        <h1>Review and sign</h1>
+        <div class="keyterms" id="keyterms"></div>
+        <details class="fulldoc"><summary>Read the full agreement</summary><div class="doc" id="doc"></div></details>
+        <form id="f3" novalidate>
+          <label class="check strong"><input type="checkbox" id="ack"><span>I have read the agreement. I understand the $250 fee is non-refundable, the land is raw and undeveloped, and I am responsible for my own due diligence. I agree to sign electronically.</span></label>
+          <div class="field"><label class="f" for="sname">Type your full legal name</label>
+            <input id="sname" type="text" autocomplete="name" autocapitalize="words" maxlength="120"></div>
+          <div class="sig-head"><span class="f" id="sig-label">Signature</span><button type="button" class="linkbtn" id="clear">Clear</button></div>
+          <div class="sig" id="sigbox">
+            <canvas id="pad" role="img" aria-labelledby="sig-label"></canvas>
+            <span class="sig-line"></span><span class="sig-x">&times;</span>
+            <span class="sig-hint" id="sig-hint">Sign here with your finger</span>
           </div>
-          <div class="ledger" style="margin:16px 0">
-            <div class="row"><span class="k">Reservation fee</span><span class="v">$250.00</span></div>
-            <div class="row"><span class="k">Refundable</span><span class="v">No</span></div>
-            <div class="row"><span class="k">Covers</span><span class="v">Title transfer and admin</span></div>
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="btn" data-back="2">Back</button>
-            <button class="btn primary" id="pay">Pay $250</button>
-          </div>
+          <label class="check small"><input type="checkbox" id="typed-only"><span>Use my typed name as my signature instead.</span></label>
           <p class="msg err" id="m3" role="status" aria-live="polite"></p>
-        </section>
+          <button class="btn primary block co-desk" type="submit" id="sign">Sign and reserve</button>
+        </form>
+      </section>
 
-        <!-- 4 agreement -->
-        <section class="step" data-step="4" hidden style="padding:0">
-          <h1>Review and sign</h1>
-          <p class="intro">Read the agreement, tick each box, type your full legal name and sign in the box.</p>
-          <div class="doc" id="doc" tabindex="0" aria-label="Reservation agreement"></div>
-          <form id="sign" class="panel" novalidate style="margin-top:16px">
-            <label class="check"><input type="checkbox" name="ack" value="I have read this agreement"><span>I have read this agreement.</span></label>
-            <label class="check"><input type="checkbox" name="ack" value="I understand the $250 reservation fee is non-refundable"><span>I understand the $250 reservation fee is non-refundable.</span></label>
-            <label class="check"><input type="checkbox" name="ack" value="I understand this is raw, undeveloped land and I am responsible for my own due diligence"><span>I understand this is raw, undeveloped land and I am responsible for my own due diligence.</span></label>
-            <label class="check"><input type="checkbox" name="ack" value="I agree to sign electronically and receive documents by email"><span>I agree to sign electronically and to receive documents by email.</span></label>
-            <div class="field" style="margin-top:14px"><label class="f" for="s-name">Type your full legal name</label><input id="s-name" type="text" maxlength="120" autocomplete="name"></div>
-            <label class="f">Signature</label>
-            <div class="sig-wrap"><canvas id="pad" aria-label="Signature pad. Draw your signature."></canvas><div class="line"></div><div class="x">&times;</div></div>
-            <div class="sig-tools"><span>Sign with your finger or mouse</span><button type="button" class="link" id="clear" style="background:none;border:0;cursor:pointer">Clear</button></div>
-            <div class="field" style="margin-top:12px"><label class="f">Date</label><div class="mono" id="s-date"></div></div>
-            <button class="btn primary block" type="submit" id="sign-btn" style="margin-top:8px">Sign agreement</button>
-            <p class="msg err" id="m4" role="status" aria-live="polite"></p>
-          </form>
-        </section>
-
-        <!-- 5 confirmation -->
-        <section class="step" data-step="5" hidden style="padding:0">
-          <div class="panel">
-            <p class="label">Reservation recorded</p>
-            <div class="ref" id="ref"></div>
-            <div class="banner" id="demo-done" hidden><b>Demo reservation</b>No payment was collected. We will contact you to confirm the parcel and collect the $250 reservation fee.</div>
-            <p>Your signed agreement is ready. Keep a copy for your records.</p>
-            <p style="margin:16px 0"><a class="btn primary" id="pdf" download>Download signed agreement (PDF)</a></p>
-            <h3 style="margin-top:18px">What happens next</h3>
-            <ul class="plain" style="margin-top:8px">
-              <li>We review your reservation and confirm the parcel.</li>
-              <li>We send the final land contract, payment schedule and closing documents by email.</li>
-              <li>Monthly payments begin after the final documents are signed.</li>
-            </ul>
-          </div>
-        </section>
-      </div>
-
-      <aside class="side">
-        <div class="ledger" id="summary"></div>
-        <p class="ex-note" id="ex-note" style="margin-top:10px" hidden>Example terms, subject to confirmation</p>
-        <p class="muted" style="font-size:.8rem;margin-top:10px">Raw, undeveloped land. Verify zoning, access, utilities and building requirements with the county before purchasing.</p>
-      </aside>
+      <section class="step" data-step="4" hidden>
+        <p class="label">Reserved</p>
+        <h1>Your parcel is reserved</h1>
+        <div class="refbox"><span>Reservation number</span><b class="mono" id="ref"></b></div>
+        <div class="banner" id="demo-done" hidden><b>Demo reservation</b>No payment was collected. We will contact you to confirm the parcel and collect the $250 reservation fee.</div>
+        <p style="margin:18px 0"><a class="btn primary block" id="pdf" download>Download signed agreement (PDF)</a></p>
+        <ol class="next">
+          <li>We confirm your parcel and reservation.</li>
+          <li>We email the land contract and payment schedule.</li>
+          <li>Monthly payments begin after you sign the final documents.</li>
+        </ol>
+      </section>
     </div>
   </div>
 </main>
 
-<footer><div class="wrap"><p class="brand">American Prosperity Properties</p><p style="margin-top:8px">Prices, financing terms, availability, and promotional offers are subject to confirmation.</p></div></footer>
+<div class="co-bar" id="cobar">
+  <div class="co-bar-total"><span>Due today</span><b class="mono">$250.00</b></div>
+  <button type="button" class="btn primary" id="cobar-btn">Continue</button>
+</div>
+
 <script type="module" src="/assets/reserve.js"></script>
 </body>
 </html>
